@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizZone — Solo & Live Classroom Multiplayer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/classroom.css" />
+</head>
+<body>
+  <!-- Ambient Background -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="nav-home-btn" aria-label="QuizZone Home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none">
+            <rect width="36" height="36" rx="10" fill="url(#qzGrad)" />
+            <path d="M18 8C13.03 8 9 11.8 9 16.5C9 19.6 10.75 22.3 13.4 23.75L12.5 27.5L16.35 25.3C16.88 25.4 17.43 25.45 18 25.45C22.97 25.45 27 21.65 27 16.95C27 12.25 22.97 8 18 8Z" fill="#fff" fill-opacity="0.95"/>
+            <path d="M16.4 14.1C16.4 13.25 17.1 12.7 18.05 12.7C18.98 12.7 19.65 13.25 19.65 14.05C19.65 14.75 19.2 15.15 18.45 15.6C17.65 16.08 17.35 16.6 17.35 17.5V17.9H18.95V17.6C18.95 17.0 19.25 16.7 19.95 16.25C20.8 15.7 21.45 15.05 21.45 13.95C21.45 12.2 20.0 11.15 18.1 11.15C16.1 11.15 14.75 12.3 14.75 14.1H16.4ZM18.15 21.35C18.85 21.35 19.35 20.85 19.35 20.15C19.35 19.45 18.85 18.95 18.15 18.95C17.45 18.95 16.95 19.45 16.95 20.15C16.95 20.85 17.45 21.35 18.15 21.35Z" fill="#6d28d9"/>
+            <defs>
+              <linearGradient id="qzGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8b5cf6" />
+                <stop offset="1" stop-color="#4f46e5" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">Quiz<span class="brand-accent">Zone</span></span>
+      </button>
+
+      <nav class="topbar-nav" aria-label="Main modes">
+        <button type="button" class="nav-pill" data-nav="solo">Solo Quiz</button>
+        <button type="button" class="nav-pill" data-nav="host-setup">Host Live Quiz</button>
+        <button type="button" class="nav-pill nav-pill-highlight" data-nav="join">Join with Code</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="fb-status-pill" id="fb-config-trigger" title="Configure Firebase Realtime Database">
+          <span class="status-dot" id="fb-status-dot"></span>
+          <span id="fb-status-label">Firebase Setup</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Main Content -->
+  <main class="app-main">
+    <!-- ==================== 1. HOME VIEW ==================== -->
+    <section id="view-home" class="view active">
+      <div class="hero-card">
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          New: Live Multiplayer Virtual Classroom (Up to 50 Students)
+        </div>
+        <h1 class="hero-title">
+          Master Any Topic.<br />
+          <span class="gradient-text">Play Solo or Live in Class.</span>
+        </h1>
+        <p class="hero-subtitle">
+          Launch an interactive virtual classroom with animated student characters, real-time question sync, live answer statistics, and a confetti podium — or practice solo at your own pace.
+        </p>
+
+        <div class="mode-cards">
+          <article class="mode-card mode-card-host" tabindex="0" id="card-host-mode">
+            <div class="mode-icon mode-icon-violet">🎓</div>
+            <div class="mode-tag">Teacher / Host</div>
+            <h2>Host a Live Quiz</h2>
+            <p>Create a secure 6-digit classroom code, pick or customize questions, watch up to 50 students take their seats, and control the live quiz.</p>
+            <button type="button" class="btn btn-primary btn-full" id="btn-go-host">Host a Live Quiz</button>
+          </article>
+
+          <article class="mode-card mode-card-join" tabindex="0" id="card-join-mode">
+            <div class="mode-icon mode-icon-cyan">🚀</div>
+            <div class="mode-tag">Student</div>
+            <h2>Join with Code</h2>
+            <p>Enter your 6-digit game code, choose a unique animated character from 24+ avatars, and compete on the live classroom leaderboard.</p>
+            <button type="button" class="btn btn-accent btn-full" id="btn-go-join">Join with Code</button>
+          </article>
+
+          <article class="mode-card mode-card-solo" tabindex="0" id="card-solo-mode">
+            <div class="mode-icon mode-icon-emerald">⚡</div>
+            <div class="mode-tag">Individual Practice</div>
+            <h2>Solo Quiz Mode</h2>
+            <p>Test your knowledge anytime with classic single-player quizzes across Science, Tech, Geography, and General Knowledge.</p>
+            <button type="button" class="btn btn-secondary btn-full" id="btn-go-solo">Play Solo Quiz</button>
+          </article>
+        </div>
+      </div>
+
+      <!-- Mini Avatar Showcase Strip -->
+      <div class="showcase-strip glass-panel">
+        <div class="showcase-header">
+          <div>
+            <h3>24 Expressive Animated Classroom Characters</h3>
+            <p>Every student picks a unique character with custom outfits, hairstyles, accessories, and idle animations.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-preview-avatars">Explore Avatars</button>
+        </div>
+        <div id="home-avatar-marquee" class="avatar-strip"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SOLO QUIZ VIEW ==================== -->
+    <section id="view-solo" class="view">
+      <div class="section-header">
+        <button type="button" class="btn btn-ghost btn-sm back-home-btn">← Back Home</button>
+        <h2>Solo Practice Quiz</h2>
+      </div>
+
+      <!-- Solo Setup -->
+      <div id="solo-setup-panel" class="glass-panel panel-pad">
+        <div class="solo-setup-grid">
+          <div>
+            <label class="field-label">Select Quiz Category</label>
+            <div id="solo-category-list" class="pack-grid"></div>
+          </div>
+          <div class="solo-options-col">
+            <div class="field-group">
+              <label class="field-label" for="solo-timer-select">Timer Per Question</label>
+              <select id="solo-timer-select" class="input-field">
+                <option value="15">15 Seconds</option>
+                <option value="20" selected>20 Seconds</option>
+                <option value="30">30 Seconds</option>
+                <option value="0">No Timer (Relaxed)</option>
+              </select>
+            </div>
+            <div class="solo-summary-box">
+              <div class="summary-stat"><span>Questions</span><strong id="solo-q-count">8</strong></div>
+              <div class="summary-stat"><span>Best Streak</span><strong id="solo-best-score">0 pts</strong></div>
+            </div>
+            <button type="button" class="btn btn-primary btn-lg btn-full" id="btn-start-solo">Start Solo Quiz</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Solo Active Question -->
+      <div id="solo-play-panel" class="glass-panel panel-pad hidden">
+        <div class="quiz-hud">
+          <div class="hud-pill">Question <strong id="solo-q-num">1 / 8</strong></div>
+          <div class="hud-pill hud-timer" id="solo-timer-pill">⏱ <strong id="solo-timer-val">20s</strong></div>
+          <div class="hud-pill">Score <strong id="solo-score-val">0</strong></div>
+          <div class="hud-pill">Streak 🔥 <strong id="solo-streak-val">0</strong></div>
+        </div>
+        <div class="timer-bar-track"><div class="timer-bar-fill" id="solo-timer-bar"></div></div>
+        <h3 class="question-prompt" id="solo-question-text"></h3>
+        <div class="options-grid" id="solo-options-grid"></div>
+        <div id="solo-feedback-banner" class="feedback-banner hidden"></div>
+        <div class="quiz-footer-actions">
+          <button type="button" class="btn btn-primary hidden" id="btn-solo-next">Next Question →</button>
+        </div>
+      </div>
+
+      <!-- Solo Results -->
+      <div id="solo-result-panel" class="glass-panel panel-pad text-center hidden">
+        <div class="result-trophy">🏆</div>
+        <h2>Solo Quiz Complete!</h2>
+        <p class="text-muted" id="solo-result-subtitle"></p>
+        <div class="solo-result-stats">
+          <div class="stat-box"><span>Final Score</span><strong id="solo-final-score">0</strong></div>
+          <div class="stat-box"><span>Accuracy</span><strong id="solo-final-acc">0%</strong></div>
+          <div class="stat-box"><span>Best Streak</span><strong id="solo-final-streak">0</strong></div>
+        </div>
+        <div class="btn-row-center">
+          <button type="button" class="btn btn-primary" id="btn-solo-retry">Play Another Quiz</button>
+          <button type="button" class="btn btn-ghost back-home-btn">Back Home</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. HOST SETUP VIEW ==================== -->
+    <section id="view-host-setup" class="view">
+      <div class="section-header">
+        <button type="button" class="btn btn-ghost btn-sm back-home-btn">← Back Home</button>
+        <h2>Host a Live Classroom Quiz</h2>
+      </div>
+
+      <div class="host-setup-layout">
+        <div class="glass-panel panel-pad">
+          <div class="panel-title-row">
+            <h3>1. Choose a Quiz Pack</h3>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-custom-builder">+ Custom Quiz Builder</button>
+          </div>
+          <div id="host-pack-list" class="pack-grid"></div>
+
+          <!-- Custom Quiz Builder Drawer -->
+          <div id="custom-quiz-builder" class="custom-builder hidden">
+            <div class="divider"></div>
+            <h4>Custom Quiz Builder</h4>
+            <div class="field-group">
+              <label class="field-label" for="custom-quiz-title">Quiz Title</label>
+              <input type="text" id="custom-quiz-title" class="input-field" placeholder="e.g., Friday Computer Science Challenge" maxlength="60" />
+            </div>
+            <div id="custom-questions-list" class="custom-q-list"></div>
+            <div class="custom-q-form">
+              <input type="text" id="cq-prompt" class="input-field" placeholder="Enter question prompt..." maxlength="180" />
+              <div class="cq-options-inputs">
+                <input type="text" id="cq-opt-0" class="input-field" placeholder="Option A" maxlength="90" />
+                <input type="text" id="cq-opt-1" class="input-field" placeholder="Option B" maxlength="90" />
+                <input type="text" id="cq-opt-2" class="input-field" placeholder="Option C" maxlength="90" />
+                <input type="text" id="cq-opt-3" class="input-field" placeholder="Option D" maxlength="90" />
+              </div>
+              <div class="cq-bottom-row">
+                <label class="field-label-inline">
+                  Correct Answer:
+                  <select id="cq-correct" class="input-field input-sm">
+                    <option value="0">Option A</option>
+                    <option value="1">Option B</option>
+                    <option value="2">Option C</option>
+                    <option value="3">Option D</option>
+                  </select>
+                </label>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-custom-q">Add Question</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel panel-pad host-settings-card">
+          <h3>2. Classroom Settings</h3>
+          <div class="field-group">
+            <label class="field-label" for="host-name-input">Host / Teacher Name</label>
+            <input type="text" id="host-name-input" class="input-field" value="Prof. Alex" maxlength="24" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="host-time-select">Time Per Question</label>
+            <select id="host-time-select" class="input-field">
+              <option value="10">10 Seconds (Fast)</option>
+              <option value="15">15 Seconds</option>
+              <option value="20" selected>20 Seconds (Standard)</option>
+              <option value="30">30 Seconds (Relaxed)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Room Capacity</label>
+            <div class="info-chip">Up to 50 Students • Unique 6-Digit Code</div>
+          </div>
+          <div class="selected-pack-preview">
+            <span>Selected Quiz:</span>
+            <strong id="host-selected-pack-name">Web & Tech Trivia</strong>
+            <small id="host-selected-pack-count">8 questions</small>
+          </div>
+          <button type="button" class="btn btn-primary btn-lg btn-full" id="btn-create-room">
+            Create Live Classroom →
+          </button>
+          <p class="helper-note" id="host-fb-hint"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. JOIN ROOM VIEW ==================== -->
+    <section id="view-join" class="view">
+      <div class="section-header">
+        <button type="button" class="btn btn-ghost btn-sm back-home-btn">← Back Home</button>
+        <h2>Join a Live Classroom</h2>
+      </div>
+
+      <div class="join-layout">
+        <div class="glass-panel panel-pad join-form-card">
+          <h3>Enter Room Details</h3>
+          <div class="field-group">
+            <label class="field-label" for="join-code-input">6-Digit Game Code</label>
+            <div class="code-input-wrap">
+              <input
+                type="text"
+                id="join-code-input"
+                class="input-field input-code"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="000000"
+                autocomplete="off"
+              />
+              <button type="button" class="btn btn-secondary" id="btn-lookup-room">Check Room</button>
+            </div>
+            <div id="join-room-status" class="room-lookup-status">Enter the 6-digit code shared by your host.</div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="join-nickname-input">Your Nickname</label>
+            <input
+              type="text"
+              id="join-nickname-input"
+              class="input-field"
+              maxlength="18"
+              placeholder="e.g., Maya_07"
+              autocomplete="off"
+            />
+            <small class="helper-note">2–18 characters (letters, numbers, spaces, _ or -). Must be unique in room.</small>
+          </div>
+
+          <div class="selected-avatar-card">
+            <div id="join-selected-avatar-preview" class="selected-avatar-stage"></div>
+            <div>
+              <div class="selected-avatar-kicker">Selected Character</div>
+              <strong id="join-selected-avatar-name">Choose an avatar →</strong>
+              <div id="join-selected-avatar-badge" class="text-muted small">Click any available character</div>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-accent btn-lg btn-full" id="btn-join-classroom" disabled>
+            Enter Virtual Classroom →
+          </button>
+        </div>
+
+        <div class="glass-panel panel-pad join-avatar-card">
+          <div class="panel-title-row">
+            <h3>Choose Your Animated Character</h3>
+            <span class="badge-pill" id="avatar-avail-count">24 Available</span>
+          </div>
+          <p class="text-muted small">Each student gets a unique character. Taken avatars lock automatically in real time.</p>
+          <div id="join-avatar-grid" class="avatar-picker-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. VIRTUAL CLASSROOM LOBBY ==================== -->
+    <section id="view-lobby" class="view">
+      <div class="classroom-topbar">
+        <div class="classroom-title-block">
+          <span class="role-badge" id="lobby-role-badge">Host</span>
+          <div>
+            <h2 id="lobby-quiz-title">Live Classroom</h2>
+            <div class="text-muted small" id="lobby-host-subtitle">Hosted by Prof. Alex</div>
+          </div>
+        </div>
+
+        <div class="classroom-meta-pills">
+          <div class="capacity-pill">
+            <span>Students Joined</span>
+            <strong id="lobby-capacity-count">0 / 50</strong>
+          </div>
+          <div class="code-display-pill">
+            <span>GAME CODE</span>
+            <strong id="lobby-game-code">000000</strong>
+            <button type="button" class="icon-btn" id="btn-copy-code" title="Copy game code">📋</button>
+            <button type="button" class="icon-btn" id="btn-copy-link" title="Copy join link">🔗</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D/3D Virtual Classroom Stage -->
+      <div class="virtual-classroom-stage">
+        <div class="classroom-ceiling-lights" aria-hidden="true">
+          <span class="lamp"></span><span class="lamp"></span><span class="lamp"></span>
+        </div>
+
+        <!-- Classroom Chalkboard / Smartboard -->
+        <div class="classroom-board">
+          <div class="board-decor-left" aria-hidden="true">📚✨</div>
+          <div class="board-center">
+            <div class="board-kicker">VIRTUAL CLASSROOM LOBBY</div>
+            <div class="board-code-row">
+              <span>Join at QuizZone with code</span>
+              <span class="board-code" id="board-code-text">000000</span>
+            </div>
+            <div class="waiting-indicator" id="lobby-waiting-indicator">
+              <span class="waiting-dots"><i></i><i></i><i></i></span>
+              <span id="lobby-waiting-text">Waiting for students to join and pick their seats...</span>
+            </div>
+          </div>
+          <div class="board-decor-right" aria-hidden="true">🌍🎨</div>
+        </div>
+
+        <!-- Classroom Floor & Student Desks/Characters -->
+        <div class="classroom-floor-perspective">
+          <div id="classroom-students-grid" class="classroom-students-grid"></div>
+          <div id="classroom-empty-state" class="classroom-empty-state">
+            <div class="empty-mascot">🏫</div>
+            <h3>The Classroom is Open!</h3>
+            <p>Share code <strong id="empty-code-hint">000000</strong> with students so their animated characters appear here.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lobby Footer Controls -->
+      <div class="lobby-footer glass-panel">
+        <div id="lobby-host-controls" class="lobby-controls-row hidden">
+          <div class="text-muted small">Tip: You can start as soon as at least 1 student has joined.</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-danger-ghost" id="btn-close-room">Close Room</button>
+            <button type="button" class="btn btn-primary btn-lg" id="btn-start-live-quiz">
+              Start Live Quiz 🚀
+            </button>
+          </div>
+        </div>
+        <div id="lobby-student-controls" class="lobby-controls-row hidden">
+          <div class="student-ready-pill">
+            <span class="pulse-dot"></span>
+            Connected to classroom — waiting for host to start the quiz!
+          </div>
+          <button type="button" class="btn btn-danger-ghost btn-sm" id="btn-leave-room">Leave Classroom</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. LIVE MULTIPLAYER QUIZ VIEW ==================== -->
+    <section id="view-live-quiz" class="view">
+      <!-- Live Quiz Top HUD -->
+      <div class="live-hud glass-panel">
+        <div class="live-hud-left">
+          <span class="hud-badge" id="live-role-pill">LIVE</span>
+          <span class="hud-question-counter" id="live-q-counter">Question 1 / 8</span>
+        </div>
+        <div class="live-hud-center">
+          <div class="countdown-ring-wrap">
+            <span class="countdown-label">⏱</span>
+            <strong id="live-timer-seconds">20</strong><span>s</span>
+          </div>
+        </div>
+        <div class="live-hud-right">
+          <div class="hud-answers-pill" id="live-answers-progress">0 / 0 answered</div>
+          <div class="hud-score-pill hidden" id="live-student-score-pill">Score: <strong id="live-my-score">0</strong></div>
+        </div>
+      </div>
+
+      <div class="timer-bar-track live-timer-track"><div class="timer-bar-fill" id="live-timer-bar"></div></div>
+
+      <!-- Phase A: Active Question -->
+      <div id="live-phase-question" class="glass-panel panel-pad">
+        <div class="live-question-header">
+          <span class="q-category-chip" id="live-q-category">QuizZone Live</span>
+        </div>
+        <h2 class="live-question-text" id="live-question-text">Loading question...</h2>
+
+        <div id="live-options-grid" class="live-options-grid"></div>
+
+        <!-- Student post-answer state -->
+        <div id="live-student-locked-banner" class="locked-banner hidden">
+          <div class="locked-avatar" id="live-locked-avatar"></div>
+          <div>
+            <strong>Answer Locked!</strong>
+            <div class="text-muted small">Waiting for timer or remaining classmates...</div>
+          </div>
+        </div>
+
+        <!-- Host live controls during question -->
+        <div id="live-host-question-controls" class="host-action-bar hidden">
+          <div class="text-muted small">Students are answering on their own devices in real time.</div>
+          <button type="button" class="btn btn-secondary" id="btn-host-reveal-now">End Timer & Show Stats →</button>
+        </div>
+      </div>
+
+      <!-- Phase B: Answer Statistics -->
+      <div id="live-phase-stats" class="glass-panel panel-pad hidden">
+        <div class="stats-header">
+          <div>
+            <span class="badge-pill">Answer Breakdown</span>
+            <h2 id="stats-question-title">Question Results</h2>
+          </div>
+          <div id="student-round-outcome" class="round-outcome hidden"></div>
+        </div>
+
+        <div id="stats-bars-container" class="stats-bars-grid"></div>
+
+        <div id="live-host-stats-controls" class="host-action-bar hidden">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-host-show-leaderboard">Show Updated Leaderboard 🏆</button>
+        </div>
+      </div>
+
+      <!-- Phase C: Live Leaderboard Update -->
+      <div id="live-phase-leaderboard" class="glass-panel panel-pad hidden">
+        <div class="stats-header">
+          <div>
+            <span class="badge-pill">Live Standings</span>
+            <h2>Classroom Leaderboard</h2>
+          </div>
+          <div id="student-rank-banner" class="student-rank-chip hidden"></div>
+        </div>
+
+        <div id="live-leaderboard-list" class="leaderboard-list"></div>
+
+        <div id="live-host-lb-controls" class="host-action-bar hidden">
+          <button type="button" class="btn btn-primary btn-lg" id="btn-host-next-question">Next Question →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. ANIMATED PODIUM RESULTS VIEW ==================== -->
+    <section id="view-results" class="view">
+      <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
+      <div class="results-hero glass-panel">
+        <div class="results-kicker">🎉 CLASSROOM QUIZ COMPLETE 🎉</div>
+        <h2 id="results-quiz-title">Final Podium & Standings</h2>
+
+        <!-- 3D Celebration Podium -->
+        <div id="podium-stage" class="podium-stage"></div>
+
+        <!-- Student personal summary -->
+        <div id="results-personal-card" class="personal-final-card hidden"></div>
+
+        <!-- Full Class Standings -->
+        <div class="full-standings-wrap">
+          <h3>All Classroom Participants</h3>
+          <div id="results-full-list" class="leaderboard-list"></div>
+        </div>
+
+        <div class="btn-row-center">
+          <button type="button" class="btn btn-primary btn-lg hidden" id="btn-host-play-again">Host Another Quiz</button>
+          <button type="button" class="btn btn-secondary btn-lg back-home-btn" id="btn-results-home">Back to QuizZone Home</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Firebase Configuration Modal -->
+  <div id="modal-firebase" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="fb-modal-title">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="fb-modal-title">Firebase Realtime Database Setup</h3>
+        <button type="button" class="icon-btn" id="btn-close-fb-modal" aria-label="Close modal">✕</button>
+      </div>
+      <p class="text-muted small">
+        Connect your Firebase project so different browsers and devices sync in real time. You can edit <code>js/firebase-config.js</code> directly or paste your Firebase config JSON / object below (saved in your browser's localStorage).
+      </p>
+      <div class="field-group">
+        <label class="field-label" for="fb-config-textarea">Paste <code>firebaseConfig</code> JSON or JS object</label>
+        <textarea id="fb-config-textarea" class="input-field code-textarea" rows="8" placeholder='{
+  "apiKey": "...",
+  "authDomain": "...",
+  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
+  "projectId": "...",
+  "appId": "..."
+}'></textarea>
+      </div>
+      <div class="modal-footer-row">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-fb-config">Reset Override</button>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="btn-test-fb-config">Test Connection</button>
+          <button type="button" class="btn btn-primary" id="btn-save-fb-config">Save & Connect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Avatar Gallery Preview Modal -->
+  <div id="modal-avatars" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="av-modal-title">
+    <div class="modal-card modal-card-wide glass-panel">
+      <div class="modal-header">
+        <h3 id="av-modal-title">24 Animated Classroom Avatars</h3>
+        <button type="button" class="icon-btn" id="btn-close-av-modal" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modal-avatars-grid" class="avatar-gallery-grid"></div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

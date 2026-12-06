@@ -1,0 +1,17 @@
+{
+  "rules": {
+    "rooms": {
+      "$code": {
+        ".read": true,
+        ".write": true,
+        "players": {
+          ".validate": "newData.numChildren() <= 50"
+        },
+        "meta": {
+          "code": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{6}$/)" },
+          "maxPlayers": { ".validate": "newData.isNumber() && newData.val() <= 50" }
+        }
+      }
+    }
+  }
+}
