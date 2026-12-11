@@ -557,6 +557,122 @@
 
   <script type="module" src="js/app.js"></script>
 <script src="https://quizzone-curious-companion.lovable.app/quizzone-chat.js" defer></script>
+<div class="qz-chatbot-root">
+  <section id="qzChatbotWindow" class="qz-chatbot-window" role="dialog" aria-label="QuizZone Assistant" aria-hidden="true">
+    <header class="qz-chatbot-header">
+      <div>
+        <h2 class="qz-chatbot-title">QuizZone Assistant</h2>
+        <p class="qz-chatbot-subtitle">Quizzes, rules &amp; study help</p>
+      </div>
+      <button type="button" id="qzChatbotClose" class="qz-chatbot-close-btn" aria-label="Close Quiz Assistant">&times;</button>
+    </header>
 
+    <div id="qzChatbotMessages" class="qz-chatbot-messages" aria-live="polite">
+      <div class="qz-chatbot-msg-row qz-chatbot-msg-row-assistant">
+        <div class="qz-chatbot-bubble qz-chatbot-bubble-assistant">Hi! I'm your QuizZone Assistant. How can I help you today?</div>
+      </div>
+    </div>
+
+    <form id="qzChatbotForm" class="qz-chatbot-form">
+      <input id="qzChatbotInput" type="text" class="qz-chatbot-input" placeholder="Ask about quizzes, science, math..." aria-label="Type your message" />
+      <button id="qzChatbotSend" type="submit" class="qz-chatbot-send-btn">Send</button>
+    </form>
+  </section>
+
+  <button id="qzChatbotFab" type="button" class="qz-chatbot-fab" aria-label="Open QuizZone Assistant" aria-expanded="false" aria-controls="qzChatbotWindow">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+  </button>
+</div>
+
+<script>
+(() => {
+  const API_URL = "https://ais-pre-7gvpql3gq3urtqk7kulvgl-693390332024.asia-east1.run.app/api/chat";
+  const win = document.getElementById("qzChatbotWindow");
+  const fab = document.getElementById("qzChatbotFab");
+  const closeBtn = document.getElementById("qzChatbotClose");
+  const messagesEl = document.getElementById("qzChatbotMessages");
+  const form = document.getElementById("qzChatbotForm");
+  const input = document.getElementById("qzChatbotInput");
+  const sendBtn = document.getElementById("qzChatbotSend");
+
+  const history = [
+    { role: "assistant", text: "Hi! I'm your QuizZone Assistant. How can I help you today?" }
+  ];
+  let isOpen = false;
+  let isLoading = false;
+
+  function setOpen(next) {
+    isOpen = next;
+    win.classList.toggle("qz-chatbot-open", isOpen);
+    win.setAttribute("aria-hidden", String(!isOpen));
+    fab.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) setTimeout(() => input.focus(), 160);
+  }
+
+  function appendBubble(role, text, isError = false) {
+    const row = document.createElement("div");
+    row.className = "qz-chatbot-msg-row " + (role === "user" ? "qz-chatbot-msg-row-user" : "qz-chatbot-msg-row-assistant");
+    const bubble = document.createElement("div");
+    bubble.className = "qz-chatbot-bubble " + (role === "user" ? "qz-chatbot-bubble-user" : "qz-chatbot-bubble-assistant") + (isError ? " qz-chatbot-bubble-error" : "");
+    bubble.textContent = text;
+    row.appendChild(bubble);
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function showTyping() {
+    const row = document.createElement("div");
+    row.id = "qzChatbotTypingRow";
+    row.className = "qz-chatbot-msg-row qz-chatbot-msg-row-assistant";
+    row.innerHTML = '<div class="qz-chatbot-bubble qz-chatbot-bubble-assistant qz-chatbot-typing" aria-label="Assistant is typing"><span class="qz-chatbot-dot"></span><span class="qz-chatbot-dot"></span><span class="qz-chatbot-dot"></span></div>';
+    messagesEl.appendChild(row);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById("qzChatbotTypingRow");
+    if (el) el.remove();
+  }
+
+  fab.addEventListener("click", () => setOpen(!isOpen));
+  closeBtn.addEventListener("click", () => setOpen(false));
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen) setOpen(false); });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = input.value.trim();
+    if (!text || isLoading) return;
+
+    input.value = "";
+    isLoading = true;
+    sendBtn.disabled = true;
+    history.push({ role: "user", text });
+    appendBubble("user", text);
+    showTyping();
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.reply) throw new Error(data.error || "Unable to reach QuizZone Assistant.");
+      history.push({ role: "assistant", text: data.reply });
+      hideTyping();
+      appendBubble("assistant", data.reply);
+    } catch (err) {
+      hideTyping();
+      appendBubble("assistant", err.message || "Something went wrong.", true);
+    } finally {
+      isLoading = false;
+      sendBtn.disabled = false;
+      input.focus();
+    }
+  });
+})();
+</script>
 </body>
 </html>
